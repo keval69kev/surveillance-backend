@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI CCTV Surveillance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="mode-crowd">
+    <div class="app-container">
+        <header>
+            <div class="header-left">
+                <h1>AI CCTV Surveillance System</h1>
+                <nav class="main-nav">
+                    <button data-view="dashboard" id="nav-dashboard" class="active">Dashboard</button>
+                    <button data-view="people" id="nav-people">People</button>
+                    <button data-view="admin" id="nav-admin">Admin</button>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="view-toggle">
+                    <button data-mode="live" id="btn-live">Live only</button>
+                    <button data-mode="crowd" id="btn-crowd" class="active">Live + crowd count</button>
+                </div>
+                <div class="status-indicator">
+                    <span class="dot disconnected" id="ws-status"></span>
+                    <span id="ws-status-text">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <section class="camera-grid" id="camera-grid">
+                <!-- camera tiles injected here -->
+            </section>
+
+            <aside class="alerts-panel">
+                <h2>Live Alerts</h2>
+                <p class="hint">Click an alert to see the object image.</p>
+                <ul id="alerts-list">
+                    <li class="info">Loading alerts…</li>
+                </ul>
+            </aside>
+        </main>
+
+        <!-- People view: cross-camera Re-ID search + timeline -->
+        <section class="people" id="people-view" hidden>
+            <div class="people-search">
+                <input type="text" id="cloth-q" placeholder="Describe clothing — e.g. red jacket, blue jeans" />
+                <input type="text" id="cloth-attrs" placeholder="Attributes (comma): UpperRed, Hat" />
+                <select id="cloth-camera"><option value="">All cameras</option></select>
+                <button id="cloth-search-btn">Search</button>
+                <button id="people-refresh" class="secondary">Recent people</button>
+            </div>
+            <div class="people-body">
+                <div class="people-list" id="people-list">
+                    <p class="hint">Loading people…</p>
+                </div>
+                <div class="person-detail" id="person-detail">
+                    <h2>Select a person</h2>
+                    <p class="hint">Pick someone on the left to see their appearances across cameras and play their clips.</p>
+                    <div id="sightings-timeline"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin view: add + manage cameras -->
+        <section class="admin" id="admin-view" hidden>
+            <div class="admin-grid">
+                <div class="admin-form-card">
+                    <h2>Add camera</h2>
+                    <form id="add-camera-form" class="admin-form" autocomplete="off">
+                        <label>Camera ID <span class="opt">(optional — auto from label)</span>
+                            <input type="text" id="cam-id" placeholder="cam-front-gate" />
+                        </label>
+                        <label>Label
+                            <input type="text" id="cam-label" placeholder="Front Gate" />
+                        </label>
+                        <label>RTSP URL <span class="req">*</span>
+                            <input type="text" id="cam-rtsp" placeholder="rtsp://user:pass@host:554/stream" />
+                        </label>
+                        <label class="switch-row"><input type="checkbox" id="cam-auto-mediapath" checked /> <span>Auto media path from RTSP URL</span></label>
+                        <label>MediaMTX path <span class="opt">(for live view + clips)</span>
+                            <input type="text" id="cam-mediapath" placeholder="mystream" />
+                        </label>
+                        <div class="toggles">
+                            <label class="switch-row"><input type="checkbox" id="cam-reid" /> <span>Person Re-ID</span></label>
+                            <label class="switch-row"><input type="checkbox" id="cam-crowd" checked /> <span>Crowd counting</span></label>
+                            <label class="switch-row"><input type="checkbox" id="cam-abandon" checked /> <span>Abandoned-object</span></label>
+                            <label class="switch-row"><input type="checkbox" id="cam-enabled" checked /> <span>Enabled</span></label>
+                        </div>
+                        <button type="submit">Add camera</button>
+                        <p class="form-msg" id="add-camera-msg"></p>
+                    </form>
+                </div>
+                <div class="admin-list-card">
+                    <h2>Cameras</h2>
+                    <p class="hint">Toggles apply live — streamprocess reconciles within ~10s.</p>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr>
+                                <th>ID</th><th>Label</th><th>RTSP</th>
+                                <th>Re-ID</th><th>Crowd</th><th>Aband.</th><th>On</th><th></th>
+                            </tr></thead>
+                            <tbody id="cameras-tbody">
+                                <tr><td colspan="8" class="hint">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Alert detail modal -->
+    <div class="modal-backdrop" id="alert-modal" hidden>
+        <div class="modal">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <h2 id="modal-title">Alert</h2>
+            <div class="modal-body">
+                <img id="modal-image" alt="object snapshot" />
+                <dl id="modal-meta"></dl>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/people.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# The Dockerfile only needs build/libs/surveillance-backend-0.0.1-SNAPSHOT.jar.
+.git/
+.gradle/
+src/
+build/classes/
+build/resources/
+build/tmp/
+build/generated/
+*.log
